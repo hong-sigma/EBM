@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ebm.mapper.SysUserMapper">
+
+    <select id="selectRoleKeysByUserId" resultType="java.lang.String">
+        SELECT r.role_key
+        FROM sys_role r
+        INNER JOIN sys_user_role ur ON r.id = ur.role_id
+        WHERE ur.user_id = #{userId}
+          AND r.status = 1
+          AND r.deleted = 0
+    </select>
+
+    <select id="selectPermsByUserId" resultType="java.lang.String">
+        SELECT DISTINCT m.perms
+        FROM sys_menu m
+        WHERE m.status = 1
+          AND m.deleted = 0
+          AND m.perms IS NOT NULL
+          AND m.perms != ''
+          AND (
+            EXISTS (
+                SELECT 1 FROM sys_user_role ur
+                INNER JOIN sys_role r ON ur.role_id = r.id
+                WHERE ur.user_id = #{userId}
+                  AND r.role_key = 'admin'
+                  AND r.deleted = 0
+            )
+            OR m.id IN (
+                SELECT CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(r.menu_ids, ',', n.n), ',', -1) AS UNSIGNED)
+                FROM sys_role r
+                INNER JOIN sys_user_role ur ON r.id = ur.role_id
+                CROSS JOIN (
+                    SELECT 1 n UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5
+                    UNION SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9 UNION SELECT 10
+                    UNION SELECT 11 UNION SELECT 12 UNION SELECT 13 UNION SELECT 14 UNION SELECT 15
+                    UNION SELECT 16 UNION SELECT 17 UNION SELECT 18 UNION SELECT 19 UNION SELECT 20
+                    UNION SELECT 21 UNION SELECT 22 UNION SELECT 23 UNION SELECT 24 UNION SELECT 25
+                    UNION SELECT 26 UNION SELECT 27 UNION SELECT 28 UNION SELECT 29 UNION SELECT 30
+                ) n
+                WHERE ur.user_id = #{userId}
+                  AND r.menu_ids IS NOT NULL
+                  AND r.menu_ids != ''
+                  AND n.n &lt;= 1 + (LENGTH(r.menu_ids) - LENGTH(REPLACE(r.menu_ids, ',', '')))
+            )
+          )
+    </select>
+</mapper>
